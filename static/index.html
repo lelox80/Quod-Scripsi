@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="local-token" content="__LOCAL_TOKEN__">
+  <title>Quod Scripsi · Der Sitzungssaal</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/council.css">
+  <script defer src="/editor.js"></script>
+  <script defer src="/council.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">Q</span><h1>Quod Scripsi</h1></div>
+    <div class="top-actions">
+      <button id="model-status" class="model-button" type="button"><span class="status-dot"></span><span id="model-label">Ollama wird geprüft</span></button>
+      <button id="open-library" class="button button-quiet" type="button">Bibliothek</button>
+      <button id="new-draft" class="button button-quiet" type="button">Neuer Entwurf</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <label class="draft-control"><span>Entwurf</span><select id="drafts" aria-label="Entwurf wechseln"></select></label>
+    <div class="toolbar-actions">
+      <label class="toggle"><input type="checkbox" id="auto-analysis" checked> <span>Live-Analyse</span></label>
+      <select id="council-mode" aria-label="Beratungsmodus">
+        <option value="local">Lokal</option>
+        <option value="demo">Demo</option>
+      </select>
+      <button type="button" id="export" class="button button-quiet">Export</button>
+    </div>
+  </div>
+
+  <main>
+    <section class="council-chamber" aria-label="Der Sitzungssaal">
+      <div id="advocates" class="cast-group" aria-label="Pro und Contra"></div>
+      <div id="advisors" class="cast-group" aria-label="Berater"></div>
+
+      <section class="writing" aria-label="Schreibpult">
+        <div class="paper">
+          <div class="paper-header">
+            <span id="draft-kind">Entwurf</span>
+            <button type="button" id="writing-focus" aria-pressed="false" class="text-button">Schreibfokus</button>
+          </div>
+          <label for="title" class="sr-only">Titel</label>
+          <textarea id="title" rows="1" maxlength="140" placeholder="Titel des Entwurfs"></textarea>
+          <div class="paper-divider"></div>
+          <div class="compose" id="compose">
+            <div id="editor-mirror" class="compose-text mirror" aria-hidden="true"></div>
+            <label class="sr-only" for="editor">Text des Entwurfs</label>
+            <textarea id="editor" class="compose-text" rows="5" maxlength="60000" placeholder="Welche These möchtest du vorlegen?" spellcheck="true"></textarea>
+          </div>
+          <div class="paper-footer">
+            <span id="word-count">0 Wörter</span>
+            <span id="save-state" class="save-state" role="status">Lokal gespeichert</span>
+            <button id="jump-source" type="button" class="text-button" hidden>Fundstelle öffnen</button>
+          </div>
+        </div>
+      </section>
+      <div class="council-actions">
+        <div class="council-controls">
+          <button id="analyze" class="button button-primary" type="button" title="Komitee anhören (Strg+Enter)">Komitee anhören</button>
+          <button id="open-advice" class="button button-quiet" type="button" aria-controls="council-dialog" aria-expanded="false">Beratung</button>
+          <button id="open-pleas" class="button button-quiet" type="button" aria-controls="council-dialog" aria-expanded="false">Plädoyers</button>
+          <button id="open-previous" class="button button-quiet" type="button" aria-controls="council-dialog" aria-expanded="false" hidden>Vorherige Fassung</button>
+          <button id="cancel-round" class="button button-quiet" type="button" hidden>Runde abbrechen</button>
+        </div>
+        <p id="working-status" class="working-status" role="status"></p>
+      </div>
+    </section>
+    <div id="revision" class="revision" hidden>
+      <p id="revision-question"></p>
+      <button type="button" id="resubmit" class="text-button">Antworten und erneut vorlegen</button>
+    </div>
+
+    <section id="council-dialog" class="council-dialog" role="region" aria-labelledby="council-heading" hidden>
+      <div class="dialog-heading">
+        <div><h2 id="council-heading" tabindex="-1">Wortmeldung</h2><p id="council-edition"></p></div>
+        <button type="button" id="close-council" class="icon-button" aria-label="Wortmeldung schließen">×</button>
+      </div>
+      <div id="council-voices"></div>
+    </section>
+
+    <section class="writing-tools" aria-label="Randnotizen und Fundstellen">
+      <details id="notes-panel" class="tool-panel">
+        <summary>Randnotizen <span id="note-count"></span></summary>
+        <ul id="notes-list" class="cards"></ul>
+        <form id="note-form">
+          <label class="sr-only" for="note">Eigene Randnotiz</label>
+          <input id="note" placeholder="Eigene Randnotiz" maxlength="350">
+          <button type="submit" class="icon-button" aria-label="Randnotiz hinzufügen" title="Randnotiz hinzufügen">+</button>
+        </form>
+      </details>
+      <details id="sources-panel" class="tool-panel">
+        <summary>Fundstellen <span id="source-count" hidden></span></summary>
+        <p id="source-empty" class="empty"></p>
+        <div id="source-list" class="source-list"></div>
+      </details>
+    </section>
+  </main>
+
+  <dialog id="library-dialog" aria-labelledby="library-heading">
+    <div class="dialog-heading"><div><h2 id="library-heading">Bibliothek</h2><p>Originalpassagen und eigene Texte</p></div><button type="button" data-close="library-dialog" class="icon-button" aria-label="Schließen">×</button></div>
+    <div class="library-toolbar">
+      <label class="sr-only" for="library-search">Bibliothek durchsuchen</label>
+      <input id="library-search" placeholder="Titel, Autor oder Stichwort">
+      <label class="button button-primary file-button">TXT / MD importieren<input type="file" id="import-file" accept=".txt,.md,text/plain,text/markdown"></label>
+    </div>
+    <p id="import-status" role="status" class="import-status"></p>
+    <div id="library-items" class="source-list"></div>
+  </dialog>
+
+  <dialog id="setup-dialog" aria-labelledby="setup-heading">
+    <div class="dialog-heading"><div><h2 id="setup-heading">Lokale Analyse</h2><p id="setup-state"></p></div><button type="button" data-close="setup-dialog" class="icon-button" aria-label="Schließen">×</button></div>
+    <div class="setup-content">
+      <p>Installiere und starte Ollama. Lade anschließend Qwen3 4B in einem Terminal herunter.</p>
+      <pre>ollama pull qwen3:4b</pre>
+      <p>Editor und lokale Stichwortsuche stehen auch ohne Ollama zur Verfügung.</p>
+      <button id="recheck" class="button button-primary" type="button">Verbindung prüfen</button>
+      <a class="button button-quiet" href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">Ollama herunterladen ↗</a>
+    </div>
+  </dialog>
+</body>
+</html>

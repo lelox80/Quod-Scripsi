@@ -12,12 +12,18 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from council import council_voice
+
 ROOT = Path(__file__).resolve().parent
 MODEL = "qwen3:4b"
 CORPUS = json.loads((ROOT / "static" / "corpus.json").read_text(encoding="utf-8"))
 OLLAMA = "http://127.0.0.1:11434"
 OPEN_LOCAL = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 MODEL_LOCK = threading.Lock()
+SCENE_ASSETS = frozenset({
+    "sitzungssaal-leer.png", "figuren-anwalt-opposition.png",
+    "figuren-bauer-poet.png", "figuren-geistlicher-professor.png",
+})
 
 RESULT_SCHEMA = {
     "type": "object",
@@ -178,10 +184,14 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/api/status":
             return self.reply(200, model_status())
+        if path.startswith("/art/") and path[5:] in SCENE_ASSETS:
+            return self.reply(200, (ROOT / "art" / path[5:]).read_bytes(), "image/png")
         assets = {
             "/": ("index.html", "text/html; charset=utf-8"),
             "/style.css": ("style.css", "text/css; charset=utf-8"),
+            "/council.css": ("council.css", "text/css; charset=utf-8"),
             "/editor.js": ("editor.js", "text/javascript; charset=utf-8"),
+            "/council.js": ("council.js", "text/javascript; charset=utf-8"),
             "/corpus.json": ("corpus.json", "application/json; charset=utf-8"),
         }
         if path not in assets:
@@ -196,7 +206,7 @@ class Handler(BaseHTTPRequestHandler):
         origin = f"http://127.0.0.1:{self.server.server_port}"
         if not self.same_host() or self.headers.get("Origin") not in (None, origin) or self.headers.get("X-Local-Token") != self.token:
             return self.reply(403, {"error": "Öffne oder aktualisiere den lokalen Editor."})
-        if self.path != "/api/analyze":
+        if self.path not in ("/api/analyze", "/api/council/voice"):
             return self.reply(404, {"error": "Endpunkt nicht gefunden."})
         try:
             length = int(self.headers.get("Content-Length", 0))
@@ -205,7 +215,12 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(length))
             if not isinstance(data, dict):
                 raise ValueError("Ungültiger Analyseauftrag.")
-            status, result = analyze(data)
+            if self.path == "/api/council/voice":
+                status, result = council_voice(
+                    data, corpus=CORPUS, model=MODEL, ollama=ollama, model_lock=MODEL_LOCK,
+                )
+            else:
+                status, result = analyze(data)
         except (ValueError, UnicodeError) as error:
             status, result = 400, {"error": str(error)}
         self.reply(status, result)

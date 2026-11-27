@@ -1,34 +1,37 @@
-# Quod Scripsi · Lokaler MVP
+# Quod Scripsi 0.1 · Der Sitzungssaal
 
-Ein Schreibeditor für Essays und freie Entwürfe. Nach einer kurzen Schreibpause untersucht die Live-Analyse den aktiven Absatz. Links erscheinen mögliche nächste Gedanken. Rechts stehen passende Originalauszüge aus der Bibliothek. Markierte Formulierungen gehören zu einem Absatz mit Fundstellen.
+Ein lokaler Schreibeditor mit einem gemalten Ratssaal. Vier Berater lesen denselben Absatz aus verschiedenen Blickwinkeln. Danach wägen der Anwalt und die Opposition die These anhand der Beratung ab.
 
 ## Starten
 
-Benötigt Python 3.10 oder neuer. Für die KI-Analyse brauchst du zusätzlich eine aktuelle Version von [Ollama](https://ollama.com/download).
+1. Unter Windows **Start_Quod_Scripsi.cmd** doppelklicken oder im Projektordner `python app.py` ausführen. Mit eingerichtetem Python Launcher funktioniert auch `py -3 app.py`. Unter macOS oder Linux `python3 app.py` verwenden. Python 3.10 oder neuer genügt.
+2. Für die lokalen Wortmeldungen [Ollama](https://ollama.com/download) starten und einmal `ollama pull qwen3:4b` ausführen. Wenn Ollama später gestartet wurde, oben den Modellstatus öffnen und **Verbindung prüfen** wählen.
+3. Den Editor im bisherigen Browserprofil unter [127.0.0.1:8765](http://127.0.0.1:8765) öffnen. Entwürfe, Randnotizen und Importe des MVP werden dort weiterverwendet. Ein anderer Port oder ein anderes Browserprofil hat einen eigenen Speicher.
 
-1. ZIP vollständig entpacken.
-2. Ollama installieren und starten. Im Terminal einmal das Modell laden:
+Das Terminal bleibt während der Nutzung geöffnet. Strg+C beendet den Server. Mit `--no-browser` lässt sich der Server ohne automatischen Browserstart ausführen.
+Wenn der frühere MVP noch auf Port 8765 läuft, beende zuerst dessen Server. Starte danach Version 0.1 auf derselben Adresse, damit der Browser die bisherigen Entwürfe und Importe findet.
 
-   ```text
-   ollama pull qwen3:4b
-   ```
+## Eine Runde spielen
 
-3. Unter Windows **Start_Quod_Scripsi.cmd** doppelklicken. Alternativ im entpackten Ordner unter Windows `py -3 app.py` ausführen. Unter macOS oder Linux `python3 app.py` ausführen.
-4. Der Editor öffnet sich im Browser unter [127.0.0.1:8765](http://127.0.0.1:8765). Falls Ollama erst nach dem Editor startet, oben auf den Modellstatus und dann auf **Verbindung prüfen** klicken.
+- Setze den Cursor in einen Absatz mit mindestens fünf Wörtern. Bei aktiver **Live-Analyse** startet die Runde nach etwa 1,5 Sekunden Schreibpause. **Komitee anhören** startet sie sofort, auch mit **Strg+Enter** beziehungsweise **⌘+Enter**.
+- Die vier Berater nehmen zuerst die Denkpose ein. Das Namensschild zeigt, wer liest und wer ansteht. Fertige Wortmeldungen sind über die Figur oder über **Beratung** lesbar.
+- Danach denken Anwalt und Opposition nacheinander. **Plädoyers** öffnet beide Beiträge mit Links zu den jeweils aufgegriffenen Beraterstimmen. **Esc** schließt das Lesefenster. **Schreibfokus** vergrößert das Pergament.
+- Wähle in einer Wortmeldung **Frage am Absatz merken**. Ändere den Absatz und klicke auf **Antworten und erneut vorlegen**. Der Rat erhält die alte Fassung, den ausgewählten Beitrag mit Frage und den neuen Absatz. Über **Vorherige Fassung** bleiben frühere Beiträge der aktuellen Sitzung erreichbar.
+- **Bibliothek** importiert TXT und Markdown. **Export** lädt den Entwurf samt Randnotizen als Markdown herunter. Im Modus **Demo** laufen dieselben Phasen mit festen, gekennzeichneten Beispielen ohne Ollama.
 
-Das Terminalfenster bleibt während der Nutzung geöffnet. Zum Beenden Strg+C drücken. Ist Port 8765 belegt, kannst du mit `--port 8766` starten. Ein anderer Port bekommt einen eigenen Browserspeicher.
+## Ablauf und Daten
 
-## Einmal durchspielen
+Editor und Modellserver kommunizieren über Loopback. Entwürfe, Randnotizen, gemerkte Fragen und Importe liegen im Browserprofil. Die Wortmeldungen selbst bleiben bis zum Neuladen im geöffneten Tab. Exportiere Entwürfe, die du außerhalb des Browsers sichern möchtest. Quellenlinks können externe Websites öffnen.
 
-- Der Beispielentwurf beginnt mit einem Gedanken zu Freiheit und Schaden. Setze den Cursor in den ersten Absatz und warte kurz. Ohne Ollama zeigt die App gekennzeichnete Stichworttreffer. Mit Modell erscheint nach der ersten Ladezeit eine Qwen-Analyse.
-- Wechsle zum zweiten Absatz oder schreibe über Kunst und Leid. Die Seitenleisten folgen dem Cursor. Mit **Strg+Enter** kannst du den Absatz sofort analysieren, auf dem Mac auch mit **⌘+Enter**.
-- Öffne die Passage, lies Kontext und Ausgabe und speichere sie oder eine Frage als Randnotiz.
-- Unter **Bibliothek** kannst du eigene TXT- oder Markdown-Dateien hinzufügen. Sie werden in lokal durchsuchbare Textabschnitte geteilt. **Export** lädt deinen Entwurf samt Randnotizen als Markdown herunter.
+Qwen bearbeitet eine Rolle nach der anderen und bleibt zwischen erfolgreichen Anfragen zehn Minuten geladen. Die Zustellung gehört immer zu einer Absatzfassung. Beim Ändern des aktiven Absatzes läuft die bereits gestartete Anfrage aus. Weitere Stimmen für diese Fassung entfallen. Der Editor und die lokale Stichwortsuche sind auch bei einer fehlgeschlagenen oder abgebrochenen Runde verfügbar. Fehlgeschlagene Stimmen lassen sich aus der aktuellen Wortmeldung erneut anfragen.
 
-## Daten und Quellen
+Der Rat liest bis zu 4.200 Zeichen pro Absatz. Bei längeren Absätzen bleibt der gesamte Entwurf im Editor und Export erhalten. Fundstellen werden aus der lokalen Bibliothek angezeigt. Eine Modellmarkierung erscheint nur an einem wörtlichen Ausschnitt der übergebenen Fassung.
 
-Server, Editor und Ollama kommunizieren über die lokale Loopback-Adresse. Entwürfe, Randnotizen und Importe liegen in diesem Browserprofil. Beim Löschen der Browserdaten gehen sie verloren. Der Markdown-Export sichert Entwurf und Randnotizen. Quellenlinks können externe Websites öffnen.
+## Prüfung
 
-Die mitgelieferte Sammlung umfasst sieben ausgewählte Ausgangstexte. Die App zeigt kurze überprüfbare Passagen mit Werk, Abschnitt und Link. Die längeren Fassungen liegen bei den jeweiligen Anbietern. Die Suche wählt aus dieser Sammlung und passenden eigenen Textabschnitten aus. Die Analyse wird lokal von Qwen3 4B erzeugt. Automatische Markierungen für Qwen-Ergebnisse erscheinen nur, wenn der vom Modell genannte Wortlaut tatsächlich im Entwurf steht und eine Fundstelle vorliegt.
+Die Schulweg-These aus der Übergabe lief in Chromium mit lokalem Qwen3 4B auf einer RTX 3070 und Ollama 0.40.16. Alle zwölf Wortmeldungen kamen ohne Wiederholung an. Gemessen wurde ab der ersten Modellanfrage bis zur letzten Antwort jeder Runde.
 
-Quellcode liegt in `app.py` und `static/`. Der lokale Server verwendet die Python-Standardbibliothek. Das Modell wird separat über Ollama bezogen.
+- **Erste Runde mit Kaltstart · 77,2 Sekunden.** Die Opposition sprach das mögliche Ausweichen auf weniger regulierte Bereiche an. Beide Plädoyers verlinkten die Berater, auf die sie sich bezogen.
+- **Erneute Vorlage mit warmem Modell · 78,6 Sekunden.** Der überarbeitete Absatz ergänzte eine befristete Sperre, eine betreute Ausstiegsstelle und Zählungen am Tor sowie in zwei Nebenstraßen. Pro und Contra griffen die Messung und das Verlagerungsrisiko auf. Offen blieb unter anderem, wie die Nutzung der Ausstiegsstelle erfasst werden soll.
+
+Im Browser wurden auch die Tastaturbedienung, der Wechsel zwischen Fassungen und Entwürfen, die Ansichten bei 1440 und 390 Pixeln sowie Randnotizen und Markdown-Export geprüft. Modellfehler und Wiederholung wurden mit einem simulierten Ausfall geprüft. Einzelne echte Qwen-Beiträge enthielten sprachliche Fehler.
