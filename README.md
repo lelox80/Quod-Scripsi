@@ -14,8 +14,8 @@ Wenn der frühere MVP noch auf Port 8765 läuft, beende zuerst dessen Server. St
 ## Eine Runde spielen
 
 - Setze den Cursor in einen Absatz mit mindestens fünf Wörtern. Bei aktiver **Live-Analyse** startet die Runde nach etwa 1,5 Sekunden Schreibpause. **Komitee anhören** startet sie sofort, auch mit **Strg+Enter** beziehungsweise **⌘+Enter**.
-- Die vier Berater nehmen zuerst die Denkpose ein. Das Namensschild zeigt, wer liest und wer ansteht. Fertige Wortmeldungen sind über die Figur oder über **Beratung** lesbar.
-- Danach denken Anwalt und Opposition nacheinander. **Plädoyers** öffnet beide Beiträge mit Links zu den jeweils aufgegriffenen Beraterstimmen. **Esc** schließt das Lesefenster. **Schreibfokus** vergrößert das Pergament.
+- Die vier Berater nehmen zuerst die Denkpose ein. Das Namensschild zeigt, wer liest und wer ansteht. Ein Klick auf eine Figur zeigt unterhalb des Saals ihren Standpunkt in einem Satz. **Ganze Wortmeldung** klappt Begründung, Rückfrage und vorhandene Quellen auf.
+- Danach denken Anwalt und Opposition nacheinander. **Beratung** und **Plädoyers** öffnen die vollständigen Beiträge unterhalb des Saals. Die Plädoyers verlinken die aufgegriffenen Beraterstimmen. **Esc** schließt den Lesebereich. **Schreibfokus** vergrößert das Pergament unter der Figurenreihe.
 - Wähle in einer Wortmeldung **Frage am Absatz merken**. Ändere den Absatz und klicke auf **Antworten und erneut vorlegen**. Der Rat erhält die alte Fassung, den ausgewählten Beitrag mit Frage und den neuen Absatz. Über **Vorherige Fassung** bleiben frühere Beiträge der aktuellen Sitzung erreichbar.
 - **Bibliothek** importiert TXT und Markdown. **Export** lädt den Entwurf samt Randnotizen als Markdown herunter. Im Modus **Demo** laufen dieselben Phasen mit festen, gekennzeichneten Beispielen ohne Ollama.
 
@@ -29,9 +29,11 @@ Der Rat liest bis zu 4.200 Zeichen pro Absatz. Bei längeren Absätzen bleibt de
 
 ## Prüfung
 
-Die Schulweg-These aus der Übergabe lief in Chromium mit lokalem Qwen3 4B auf einer RTX 3070 und Ollama 0.40.16. Alle zwölf Wortmeldungen kamen ohne Wiederholung an. Gemessen wurde ab der ersten Modellanfrage bis zur letzten Antwort jeder Runde.
+Die Schulweg-These aus der Übergabe lief in der ersten 0.1-Fassung in Chromium mit lokalem Qwen3 4B auf einer RTX 3070 und Ollama 0.40.16. Alle zwölf Wortmeldungen kamen ohne Wiederholung an. Gemessen wurde ab der ersten Modellanfrage bis zur letzten Antwort jeder Runde.
 
 - **Erste Runde mit Kaltstart · 77,2 Sekunden.** Die Opposition sprach das mögliche Ausweichen auf weniger regulierte Bereiche an. Beide Plädoyers verlinkten die Berater, auf die sie sich bezogen.
 - **Erneute Vorlage mit warmem Modell · 78,6 Sekunden.** Der überarbeitete Absatz ergänzte eine befristete Sperre, eine betreute Ausstiegsstelle und Zählungen am Tor sowie in zwei Nebenstraßen. Pro und Contra griffen die Messung und das Verlagerungsrisiko auf. Offen blieb unter anderem, wie die Nutzung der Ausstiegsstelle erfasst werden soll.
 
 Im Browser wurden auch die Tastaturbedienung, der Wechsel zwischen Fassungen und Entwürfen, die Ansichten bei 1440 und 390 Pixeln sowie Randnotizen und Markdown-Export geprüft. Modellfehler und Wiederholung wurden mit einem simulierten Ausfall geprüft. Einzelne echte Qwen-Beiträge enthielten sprachliche Fehler.
+
+Für das überarbeitete Layout wurde zusätzlich bei acht Breiten von 320 bis 1920 Pixeln geprüft, ob Figuren, Schreibfeld und Bedienelemente getrennt bleiben. Eine echte Schulweg-Runde mit den neuen Rollenprompts prüfte die Kurzfassung und die aufklappbare Wortmeldung für alle sechs Figuren.

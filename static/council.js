@@ -287,9 +287,12 @@ function refreshCouncil() {
 function openReading(view, trigger, round = visibleRound(activeBlock())) {
   const returnTo = trigger || reading?.trigger;
   reading = { view, trigger: returnTo, round, block: activeBlock() };
+  renderedReading = "";
+  readingPanel.removeAttribute("data-view");
   readingPanel.hidden = false;
   refreshCouncil();
-  $("council-heading").focus({ preventScroll: !matchMedia("(max-width: 790px)").matches });
+  $("council-heading").focus({ preventScroll: true });
+  readingPanel.scrollIntoView({ block: "start" });
 }
 
 function closeReading(restoreFocus = true) {
@@ -298,7 +301,7 @@ function closeReading(restoreFocus = true) {
   renderedReading = "";
   readingPanel.hidden = true;
   if (restoreFocus && (trigger || ui.editor)) {
-    (trigger?.isConnected && !trigger.hidden ? trigger : ui.editor).focus({ preventScroll: true });
+    (trigger?.isConnected && !trigger.hidden ? trigger : ui.editor).focus();
   }
   if (restoreFocus) refreshCouncil();
 }
@@ -322,11 +325,11 @@ function librarySource(source) {
   ui.library.showModal();
 }
 
-function renderVoice(round, id, currentVersion) {
+function renderVoice(round, id, currentVersion, brief, expanded) {
   const voice = round?.voices[id];
   const card = node("article", "", "voice-card");
   card.dataset.role = id;
-  card.append(node("h3", ROLE_NAMES[id]));
+  if (!brief) card.append(node("h3", ROLE_NAMES[id]));
   if (!voice || voice.status !== "ready") {
     card.append(node("p", voice?.error || ROLE_STATES[voice?.status || "idle"] + ".", "empty"));
     if (voice?.status === "error" && currentVersion && exactRound(activeBlock()) === round) {
@@ -338,8 +341,16 @@ function renderVoice(round, id, currentVersion) {
     return card;
   }
 
-  if (voice.anchorText) card.append(node("blockquote", voice.anchorText));
-  card.append(node("p", voice.statement), node("p", voice.nextQuestion, "next-question"));
+  let body = card;
+  if (brief) {
+    const summary = voice.summary || voice.statement.split(/(?<=[.!?])\s+/, 1)[0];
+    body = node("details");
+    body.open = expanded;
+    body.append(node("summary", "Ganze Wortmeldung"));
+    card.append(node("p", summary, "voice-summary"), body);
+  }
+  if (voice.anchorText) body.append(node("blockquote", voice.anchorText));
+  body.append(node("p", voice.statement), node("p", voice.nextQuestion, "next-question"));
   const footer = node("footer");
   for (const source of voice.sourceIds) {
     const row = sourceById(source);
@@ -365,7 +376,7 @@ function renderVoice(round, id, currentVersion) {
     mark.disabled = saved;
     footer.append(mark);
   }
-  if (footer.childNodes.length) card.append(footer);
+  if (footer.childNodes.length) body.append(footer);
   return card;
 }
 
@@ -379,6 +390,7 @@ function renderReading() {
     ids.map((id) => round?.voices[id]), current().notes.length]);
   if (signature === renderedReading) return;
   renderedReading = signature;
+  const expanded = readingPanel.dataset.view === view && Boolean(readingPanel.querySelector(".voice-card details[open]"));
   readingPanel.dataset.view = view;
   $("council-heading").textContent = view === "advice" ? "Beratung" : view === "pleas" ? "Plädoyers" : ROLE_NAMES[view];
   const tags = [];
@@ -389,7 +401,7 @@ function renderReading() {
   if (round?.text.trim().length > 4200) tags.push("Erste 4.200 Zeichen");
   $("council-edition").textContent = tags.join(" · ");
   const focusKey = document.activeElement.dataset.voiceAction;
-  const cards = ids.map((id) => renderVoice(round, id, currentVersion));
+  const cards = ids.map((id) => renderVoice(round, id, currentVersion, view === id, expanded));
   if (round && !sameSnapshot(round, activeBlock())) cards.unshift(node("blockquote", round.paragraph, "reading-context"));
   $("council-voices").replaceChildren(...cards);
   if (focusKey) {
